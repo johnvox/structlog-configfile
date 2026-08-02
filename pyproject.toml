@@ -47,7 +47,7 @@ explicit = true
 [[tool.uv.index]]
 name = "prod"
 url = "https://pypi.org/simple/"
-publish-url = "https://pypi.org/legacy/"
+publish-url = "https://upload.pypi.org/legacy/"
 explicit = true
 
 
