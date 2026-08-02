@@ -1,0 +1,83 @@
+[project]
+name = "structlog-configfile"
+dynamic = ["version"]
+description = "Structlog Configurator Helper"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "structlog>=25.5.0",
+    "jinja2>=3.1.6",
+    "jinja2-getenv-extension>=1.0.3",
+    "pyyaml>=6.0.3",
+    "ujson>=5.13.0",
+    "toml>=0.10.2",
+]
+keywords = ["logging", "structured", "structure", "log"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: System :: Logging",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/johnvox/structlog-configfile"
+Issues = "https://github.com/johnvox/structlog-configfile/issues"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.6.1",
+    "pytest>=9.1.1",
+    "pytest-resource-path>=1.5.0",
+]
+
+[[tool.uv.index]]
+name = "dev"
+url = "https://test.pypi.org/simple/"
+publish-url = "https://test.pypi.org/legacy/"
+explicit = true
+
+[[tool.uv.index]]
+name = "prod"
+url = "https://pypi.org/simple/"
+publish-url = "https://pypi.org/legacy/"
+explicit = true
+
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+format-jinja = """
+    {%- if dirty -%}
+        {{ serialize_semver(base, [stage, revision], [commit, "dirty"]) }}
+    {%- elif distance > 0 -%}
+        {{ serialize_semver(base, [stage, revision], [commit]) }}
+    {%- else -%}
+        {{ serialize_semver(base, [stage, revision], []) }}
+    {%- endif -%}
+"""
+
+[tool.hatch.build.targets.sdist]
+include = ["structlog_configfile/*"]
+
+[tool.ruff]
+line-length = 120
+
+[pytest]
+minversion = "9.0"
+addopts = ["-ra", "-q"]
+testpaths = [
+    "tests",
+]

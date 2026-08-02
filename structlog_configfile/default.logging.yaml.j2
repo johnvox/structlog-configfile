@@ -1,0 +1,17 @@
+version: 1
+disable_existing_loggers: False
+handlers:
+  structlog:
+    class: logging.StreamHandler
+    stream: {{ "LOG_STREAM" | getenv("ext://sys.stderr") }}
+    level:  {{ "LOG_LEVEL" | getenv("DEBUG") }}
+    formatter: structlog
+formatters:
+  structlog:
+    (): structlog.stdlib.ProcessorFormatter
+    processors: __placeholder__
+    foreign_pre_chain: __placeholder__
+    pass_foreign_args: True
+root:
+  level: {{ "LOG_LEVEL" | getenv("DEBUG") }}
+  handlers: [ structlog ]

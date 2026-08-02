@@ -1,0 +1,42 @@
+# https://taskfile.dev
+
+version: '3'
+
+vars:
+  GREETING: Hello, World!
+
+dotenv: ['.env', '{{.ENV}}/.env', '{{.HOME}}/.env']
+
+tasks:
+  test:
+    cmd: uv run pytest
+
+  clean:
+    cmd: rm -rf dist && mkdir dist
+
+  build:
+    deps:
+      - test
+    cmd: uv build
+
+  publish:dev:dry-run:
+    deps:
+      - clean
+      - build
+    cmd: uv publish --dry-run -t $PYPI_TEST_TOKEN
+  publish:dev:
+    prompt: Are you sure?
+    deps:
+      - publish:dev:dry-run
+    cmd: uv publish --index dev -t $PYPI_TEST_TOKEN
+
+  publish:dry-run:
+    deps:
+      - clean
+      - build
+    cmd: uv publish --dry-run --index prod -t $PYPI_TOKEN
+  publish:
+    prompt: Are you sure?
+    deps:
+      - publish:dry-run
+    cmd: uv publish --index prod -t $PYPI_TOKEN

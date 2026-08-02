@@ -1,0 +1,8 @@
+filters:
+  probe:
+    (): structlog_logging_wrapper.utils.filter.ProbeFilter
+loggers:
+  main:
+    level: ERROR
+  uvicorn.access:
+    filters: [probe]
