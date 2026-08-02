@@ -64,8 +64,10 @@ format-jinja = """
         {{ serialize_semver(base, [stage, revision], [commit, "dirty"]) }}
     {%- elif distance > 0 -%}
         {{ serialize_semver(base, [stage, revision], [commit]) }}
-    {%- else -%}
+    {%- elif stage and revision -%}
         {{ serialize_semver(base, [stage, revision], []) }}
+    {%- else -%}
+        {{ serialize_semver(base, [], []) }}
     {%- endif -%}
 """
 
