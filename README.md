@@ -21,14 +21,24 @@ logger.info("hello", user="alice")
 
 This loads the built-in defaults and configures both structlog and stdlib logging.
 
-## Using a custom configuration module
+## Using a custom configuration file
 
 You can point the helper at your own Python configuration module:
 
 ```python
 import structlog_configfile
 
-logger = structlog_configfile.get_logger(config_file="path/to/my_config.py"[, struct_log_logger_args])
+logger = structlog_configfile.get_logger(config_file="path/to/my_config.py" [, struct_log_logger_args])
+```
+
+## Using a custom configuration file
+
+You can point the helper at your own Python configuration module:
+
+```python
+import custom_module.logging.config
+
+logger = structlog_configfile.get_logger(config_file=custom_module.logging.config [, struct_log_logger_args])
 ```
 
 You can also set the environment variable `STRUCTLOG_CONFIG_FILE` to avoid passing the path explicitly.

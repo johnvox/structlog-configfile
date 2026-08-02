@@ -31,10 +31,22 @@ def test_configurator_loads_bad_custom_configuration_module(resource_path_root, 
     assert capsys.readouterr().err != ""
 
 
-def test_configurator_loads_custom_configuration_module(resource_path_root, capsys):
+def test_configurator_loads_custom_configuration_module_file(resource_path_root, capsys):
     module_path = resource_path_root / "custom_config.py"
 
     configurator = Configurator(module_path)
+    assert capsys.readouterr().err == ""
+    assert configurator.config.logging_config_file == resource_path_root / "custom_logging.yaml"
+    assert configurator.structlog_processors == ["custom"]
+    assert configurator.post_process_processors == ["post"]
+    assert configurator.should_handling_stdlib is False
+
+
+def test_configurator_loads_custom_configuration_module(resource_path_root, capsys):
+    import tests.testresources.custom_config
+
+    configurator = Configurator(tests.testresources.custom_config)
+
     assert capsys.readouterr().err == ""
     assert configurator.config.logging_config_file == resource_path_root / "custom_logging.yaml"
     assert configurator.structlog_processors == ["custom"]

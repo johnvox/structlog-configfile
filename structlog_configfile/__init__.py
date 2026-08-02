@@ -1,6 +1,7 @@
 import importlib.metadata
 import os
 import pathlib
+from types import ModuleType
 
 from structlog import get_logger as _get_logger
 
@@ -14,7 +15,7 @@ except importlib.metadata.PackageNotFoundError:
 STRUCTLOG_CONFIG_FILE = pathlib.Path(os.getenv("STRUCTLOG_CONFIG_FILE", ""))
 
 
-def get_logger(config_file=STRUCTLOG_CONFIG_FILE, *args, **kwargs):
+def get_logger(config_file: pathlib.Path | ModuleType = STRUCTLOG_CONFIG_FILE, *args, **kwargs):
     Configurator(config_file).setup_stdlib().setup_structlog()
     return _get_logger(*args, **kwargs)
 

@@ -2,6 +2,7 @@ import importlib
 import importlib.util
 import pathlib
 import sys
+import types
 from importlib.machinery import ModuleSpec
 from types import ModuleType
 
@@ -30,7 +31,7 @@ get_logger = getLogger = structlog.get_logger
 j2env = Environment(loader=BaseLoader(), extensions=["jinja2_getenv_extension.GetenvExtension"])
 
 
-def _import(name, file_path: pathlib.Path | None = None) -> ModuleType:
+def import_module(name, file_path: pathlib.Path | None = None) -> ModuleType:
     if file_path:
         spec = cast(ModuleSpec, importlib.util.spec_from_file_location(name, file_path))
     else:
@@ -57,14 +58,25 @@ def _logging_dict(file_suffixes: list[str], content: str):
 
 
 class Configurator:
-    def __init__(self, config_file=None):
+    def __init__(self, config_file: pathlib.Path | ModuleType | None = None):
+        self.config = default_config
+        match config_file:
+            case pathlib.Path():
+                try:
+                    self.config = import_module("config", config_file)
+                except Exception as ex:  # noqa: BLE001
+                    print(f"⚠️ Error during read of {config_file} - [{type(ex)}]{ex}", file=sys.stderr)
+            case types.ModuleType():
+                self.config = config_file
+            case _:
+                pass
+        self.config.__getattr__ = self._fallackback_to_default
+
+    def _fallackback_to_default(self, name):
         try:
-            cfg = _import("config", config_file)
-            cfg.__getattr__ = default_config.__getattribute__  # type: ignore
-            self.config = cfg
-        except Exception as ex:  # noqa: BLE001
-            print(f"⚠️ Error during read of {config_file} - [{type(ex)}]{ex}", file=sys.stderr)
-            self.config = default_config
+            return object.__getattribute__(self.config, name)
+        except AttributeError:
+            return object.__getattribute__(default_config, name)
 
     @property
     def should_handling_stdlib(self) -> bool:

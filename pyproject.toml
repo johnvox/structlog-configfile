@@ -61,7 +61,11 @@ source = "uv-dynamic-versioning"
 [tool.uv-dynamic-versioning]
 format-jinja = """
     {%- if dirty -%}
-        {{ serialize_semver(base, [stage, revision], [commit, "dirty"]) }}
+        {%- if stage and revision -%}
+            {{ serialize_semver(base, [stage, revision], [commit, "dirty"]) }}
+        {%- else -%}
+            {{ serialize_semver(base, [], [commit, "dirty"]) }}
+        {%- endif -%}
     {%- elif distance > 0 -%}
         {{ serialize_semver(base, [stage, revision], [commit]) }}
     {%- elif stage and revision -%}
