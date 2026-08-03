@@ -1,5 +1,9 @@
-from structlog_configfile import default_config
+from structlog_configfile import default_config, get_logger
 from structlog_configfile.configurator import Configurator
+
+
+def test_configurator_get_logger():
+    get_logger()
 
 
 def test_configurator_uses_defaults_when_no_config_is_provided():

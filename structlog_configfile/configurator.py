@@ -141,9 +141,9 @@ class Configurator:
         return self
 
     def setup_structlog(self, **kwargs) -> "Configurator":
-        logger_factory = kwargs.pop("logger_factory") or structlog.stdlib.LoggerFactory()
-        wrapper_class = kwargs.pop("wrapper_class") or structlog.stdlib.BoundLogger
-        cache_logger_on_first_use = kwargs.pop("cache_logger_on_first_use") or True
+        logger_factory = kwargs.pop("logger_factory", None) or structlog.stdlib.LoggerFactory()
+        wrapper_class = kwargs.pop("wrapper_class", None) or structlog.stdlib.BoundLogger
+        cache_logger_on_first_use = kwargs.pop("cache_logger_on_first_use", None) or True
         structlog.configure(
             processors=self.structlog,
             logger_factory=logger_factory,
