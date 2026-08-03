@@ -140,11 +140,14 @@ class Configurator:
         logging.lastResort = logging.getHandlerByName("structlog")
         return self
 
-    def setup_structlog(self) -> "Configurator":
+    def setup_structlog(self, **kwargs) -> "Configurator":
+        logger_factory = kwargs.pop("logger_factory") or structlog.stdlib.LoggerFactory()
+        wrapper_class = kwargs.pop("wrapper_class") or structlog.stdlib.BoundLogger
+        cache_logger_on_first_use = kwargs.pop("cache_logger_on_first_use") or True
         structlog.configure(
             processors=self.structlog,
-            logger_factory=structlog.stdlib.LoggerFactory(),
-            wrapper_class=structlog.stdlib.BoundLogger,
-            cache_logger_on_first_use=True,
+            logger_factory=logger_factory,
+            wrapper_class=wrapper_class,
+            cache_logger_on_first_use=cache_logger_on_first_use,
         )
         return self
