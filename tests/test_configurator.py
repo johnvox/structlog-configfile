@@ -1,11 +1,114 @@
+import pathlib
+from contextlib import contextmanager
+from unittest.mock import MagicMock, call
+
 import structlog
 
+import structlog_configfile
 from structlog_configfile import default_config, get_logger
 from structlog_configfile.configurator import Configurator
 
 
+@contextmanager
+def magick_context(*mocks: MagicMock):
+    yield
+    for mock in mocks:
+        mock.reset_mock()
+
+
 def test_configurator_get_logger():
     get_logger()
+
+
+def test_get_logger_passed_args(monkeypatch):
+    struct_logger_mock = MagicMock()
+    configurator_logger_mock = MagicMock()
+    monkeypatch.setattr(structlog_configfile, "_get_logger", struct_logger_mock)
+    monkeypatch.setattr(structlog_configfile, "Configurator", configurator_logger_mock)
+
+    with magick_context(struct_logger_mock, configurator_logger_mock):
+        get_logger()
+        struct_logger_mock.assert_called_once()
+        configurator_logger_mock.assert_called_once()
+        configurator_logger_mock.assert_has_calls(
+            [
+                call(None),
+                call().setup_stdlib(),
+                call().setup_stdlib().setup_structlog(),
+            ]
+        )
+
+    with magick_context(struct_logger_mock, configurator_logger_mock):
+        get_logger(y=1)
+        struct_logger_mock.assert_called_once_with(y=1)
+        configurator_logger_mock.assert_called_once()
+        configurator_logger_mock.assert_has_calls(
+            [
+                call(None),
+                call().setup_stdlib(),
+                call().setup_stdlib().setup_structlog(),
+            ]
+        )
+
+    with magick_context(struct_logger_mock, configurator_logger_mock):
+        get_logger(config_file=pathlib.Path("."))
+        struct_logger_mock.assert_called_once()
+        configurator_logger_mock.assert_called_once()
+        configurator_logger_mock.assert_has_calls(
+            [
+                call(pathlib.Path(".")),
+                call().setup_stdlib(),
+                call().setup_stdlib().setup_structlog(),
+            ]
+        )
+
+    with magick_context(struct_logger_mock, configurator_logger_mock):
+        get_logger("j", config_file=pathlib.Path("."))
+        struct_logger_mock.assert_called_once_with("j")
+        configurator_logger_mock.assert_called_once()
+        configurator_logger_mock.assert_has_calls(
+            [
+                call(pathlib.Path(".")),
+                call().setup_stdlib(),
+                call().setup_stdlib().setup_structlog(),
+            ]
+        )
+
+    with magick_context(struct_logger_mock, configurator_logger_mock):
+        get_logger(k="j", config_file=pathlib.Path("."))
+        struct_logger_mock.assert_called_once_with(k="j")
+        configurator_logger_mock.assert_called_once()
+        configurator_logger_mock.assert_has_calls(
+            [
+                call(pathlib.Path(".")),
+                call().setup_stdlib(),
+                call().setup_stdlib().setup_structlog(),
+            ]
+        )
+
+    with magick_context(struct_logger_mock, configurator_logger_mock):
+        get_logger(k="j", config_file=pathlib.Path("."), logger_factory="h")
+        struct_logger_mock.assert_called_once_with(k="j")
+        configurator_logger_mock.assert_called_once()
+        configurator_logger_mock.assert_has_calls(
+            [
+                call(pathlib.Path(".")),
+                call().setup_stdlib(),
+                call().setup_stdlib().setup_structlog(logger_factory="h"),
+            ]
+        )
+
+    with magick_context(struct_logger_mock, configurator_logger_mock):
+        get_logger("j", config_file=pathlib.Path("."), logger_factory="h")
+        struct_logger_mock.assert_called_once_with("j")
+        configurator_logger_mock.assert_called_once()
+        configurator_logger_mock.assert_has_calls(
+            [
+                call(pathlib.Path(".")),
+                call().setup_stdlib(),
+                call().setup_stdlib().setup_structlog(logger_factory="h"),
+            ]
+        )
 
 
 def test_configurator_uses_defaults_when_no_config_is_provided():

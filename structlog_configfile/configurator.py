@@ -7,6 +7,7 @@ from importlib.machinery import ModuleSpec
 from types import ModuleType
 
 import structlog
+import structlog.stdlib
 import ujson
 import yaml
 from jinja2 import BaseLoader, Environment
@@ -15,18 +16,15 @@ try:
     import tomllib as toml
 except ModuleNotFoundError:
     import toml
-import importlib.metadata
 import logging.config
+from collections.abc import Callable
 from typing import cast
 
 from structlog_configfile import default_config
 
-try:
-    __version__ = importlib.metadata.version(__name__)
-except importlib.metadata.PackageNotFoundError:
-    __version__ = "0.0.0"  # Fallback for development mode
-
 get_logger = getLogger = structlog.get_logger
+default_logger_factory = structlog.stdlib.LoggerFactory()
+default_bound_logger = structlog.stdlib.BoundLogger
 
 j2env = Environment(loader=BaseLoader(), extensions=["jinja2_getenv_extension.GetenvExtension"])
 
@@ -142,10 +140,12 @@ class Configurator:
         logging.lastResort = logging.getHandlerByName("structlog")
         return self
 
-    def setup_structlog(self, **kwargs) -> "Configurator":
-        logger_factory = kwargs.pop("logger_factory", None) or structlog.stdlib.LoggerFactory()
-        wrapper_class = kwargs.pop("wrapper_class", None) or structlog.stdlib.BoundLogger
-        cache_logger_on_first_use = kwargs.pop("cache_logger_on_first_use", None) or True
+    def setup_structlog(
+        self,
+        logger_factory: Callable[..., structlog.typing.WrappedLogger] = default_logger_factory,
+        wrapper_class: structlog.BoundLoggerBase = default_bound_logger,
+        cache_logger_on_first_use: bool = True,
+    ) -> "Configurator":
         structlog.configure(
             processors=self.structlog,
             logger_factory=logger_factory,

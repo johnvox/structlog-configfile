@@ -12,12 +12,23 @@ try:
 except importlib.metadata.PackageNotFoundError:
     __version__ = "0.0.0"  # Fallback for development mode
 
-STRUCTLOG_CONFIG_FILE = pathlib.Path(os.getenv("STRUCTLOG_CONFIG_FILE", ""))
+STRUCTLOG_CONFIG_FILE = (
+    pathlib.Path(os.getenv("STRUCTLOG_CONFIG_FILE", "")) if os.getenv("STRUCTLOG_CONFIG_FILE") else None
+)
 
 
-def get_logger(config_file: pathlib.Path | ModuleType = STRUCTLOG_CONFIG_FILE, **kwargs):
-    Configurator(config_file).setup_stdlib().setup_structlog(**kwargs)
-    return _get_logger()
+def get_logger(*args, config_file: pathlib.Path | ModuleType | None = STRUCTLOG_CONFIG_FILE, **kwargs):
+    skwargs = {}
+    for k in (
+        "logger_factory",
+        "wrapper_class",
+        "cache_logger_on_first_use",
+    ):
+        if v := kwargs.pop(k, None):
+            skwargs[k] = v
+
+    Configurator(config_file).setup_stdlib().setup_structlog(**skwargs)
+    return _get_logger(*args, **kwargs)
 
 
 getLoger = get_logger
