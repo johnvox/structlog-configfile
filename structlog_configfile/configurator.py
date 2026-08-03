@@ -6,6 +6,7 @@ import types
 from importlib.machinery import ModuleSpec
 from types import ModuleType
 
+import deepmerge
 import structlog
 import structlog.stdlib
 import ujson
@@ -120,14 +121,16 @@ class Configurator:
             default_config.logging_config_file.read_text(),
         )
         if self.config.logging_config_file != default_config.logging_config_file:
-            configDict.update(
+            configDict = deepmerge.always_merger.merge(
+                configDict,
                 _logging_dict(
                     cast(pathlib.Path, self.config.logging_config_file).suffixes,
                     cast(pathlib.Path, self.config.logging_config_file).read_text(),
-                )
+                ),
             )
-        configDict["formatters"]["structlog"].update(
-            {"processors": self.formatter_processor, "foreign_pre_chain": self.logging}
+        configDict["formatters"]["structlog"] = deepmerge.always_merger.merge(
+            configDict["formatters"]["structlog"],
+            {"processors": self.formatter_processor, "foreign_pre_chain": self.logging},
         )
 
         # Reset existing handler
