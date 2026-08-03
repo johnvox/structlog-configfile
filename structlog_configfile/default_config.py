@@ -49,8 +49,6 @@ stdlib_preprocessor: list[Processor] = [
 ]
 
 stdlib_processor: list[Processor] = [
-    structlog.stdlib.filter_by_level,
-    structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
     structlog.processors.EventRenamer("msg"),
 ]
 
@@ -58,4 +56,5 @@ stdlib_postprocessor: list[Processor] = [
     structlog.stdlib.ProcessorFormatter.remove_processors_meta,
     KeyFilterProcessor("positional_args", "color_message"),
     ValueFilterProcessor(None),
+    structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
 ]
