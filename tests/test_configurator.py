@@ -1,3 +1,5 @@
+import structlog
+
 from structlog_configfile import default_config, get_logger
 from structlog_configfile.configurator import Configurator
 
@@ -10,7 +12,9 @@ def test_configurator_uses_defaults_when_no_config_is_provided():
     configurator = Configurator()
 
     assert configurator.should_handling_stdlib == default_config.embeds_std_lib
-    assert configurator.structlog_processors == default_config.structlog_processors
+    assert configurator.structlog_processors == default_config.structlog_processors + [
+        structlog.stdlib.ProcessorFormatter.wrap_for_formatter
+    ]
     assert configurator.logging_processors == default_config.stdlib_processor
 
     assert (

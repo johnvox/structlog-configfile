@@ -56,5 +56,4 @@ stdlib_postprocessor: list[Processor] = [
     structlog.stdlib.ProcessorFormatter.remove_processors_meta,
     KeyFilterProcessor("positional_args", "color_message"),
     ValueFilterProcessor(None),
-    structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
 ]

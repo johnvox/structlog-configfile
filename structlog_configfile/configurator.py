@@ -94,7 +94,9 @@ class Configurator:
 
     @property
     def structlog_processors(self):
-        return self.config.structlog_processors
+        return self.config.structlog_processors + (
+            [structlog.stdlib.ProcessorFormatter.wrap_for_formatter] if self.should_handling_stdlib else []
+        )
 
     @property
     def post_process_processors(self):
